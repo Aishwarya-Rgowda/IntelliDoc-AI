@@ -118,7 +118,64 @@ function bindSingleFile(inputId,statusId,buttonId,accept){const input=$(inputId)
 let selectedWordPdf=null;
 const wordInput=$('pdf-word-input'),wordButton=$('pdf-word-convert');
 wordInput.onchange=()=>{selectedWordPdf=wordInput.files[0]||null;wordButton.disabled=!selectedWordPdf;setConvertStatus('pdf-word-status',selectedWordPdf?'Selected: '+selectedWordPdf.name+selectedFileInfo([selectedWordPdf])+' · Ready to convert.':'No file selected')};
-wordButton.onclick=async()=>{const f=selectedWordPdf;if(!f)return;wordButton.disabled=true;let pdf=null;try{const lib=window.docx;if(!lib?.Document||!lib?.Paragraph||!lib?.TextRun||!lib?.ImageRun||!lib?.Packer)throw Error('Word document library did not load. Refresh and try again.');if(f.size>50*1024*1024)throw Error('Please choose a PDF smaller than 50 MB.');setConvertStatus('pdf-word-status','Reading PDF pages and preserving images…');pdf=await openPdfFile(f);const visualPages=[],editablePages=[];let extracted=0;for(let p=1;p<=pdf.numPages;p++){setConvertStatus('pdf-word-status','Preserving page design · page '+p+' of '+pdf.numPages+'…');const page=await pdf.getPage(p),base=page.getViewport({scale:1}),scale=Math.min(2.2,2200/Math.max(base.width,base.height)),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('Your browser could not create a page image.');await page.render({canvasContext:ctx,viewport,background:'#ffffff'}).promise;const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94));if(!imageBlob)throw Error('Could not preserve page '+p+' as an image.');const imageData=new Uint8Array(await imageBlob.arrayBuffer());const maxWidth=6.5*96,maxHeight=9.2*96,fit=Math.min(maxWidth/canvas.width,maxHeight/canvas.height,1);visualPages.push(new lib.Paragraph({alignment:lib.AlignmentType.CENTER,children:[new lib.ImageRun({data:imageData,transformation:{width:Math.round(canvas.width*fit),height:Math.round(canvas.height*fit)}})]}));canvas.width=canvas.height=1;const content=await page.getTextContent({includeMarkedContent:false}),lines=[];for(const item of content.items){if(!item.str||!item.str.trim()||!item.transform)continue;const y=Math.round(item.transform[5]*2)/2;let line=lines.find(x=>Math.abs(x.y-y)<2.5);if(!line){line={y,parts:[]};lines.push(line)}line.parts.push({x:item.transform[4],text:item.str})}lines.sort((a,b)=>b.y-a.y);const pageParagraphs=[];for(const line of lines){line.parts.sort((a,b)=>a.x-b.x);const value=line.parts.map(x=>x.text).join(' ').replace(/\s+/g,' ').trim();if(!value)continue;extracted+=value.length;pageParagraphs.push(new lib.Paragraph({children:[new lib.TextRun({text:value})],spacing:{after:100,line:276}}))}editablePages.push(pageParagraphs.length?pageParagraphs:[new lib.Paragraph({children:[new lib.TextRun({text:'No selectable text was detected on this page. It may contain scanned content.'})]})]);}setConvertStatus('pdf-word-status','Building Word file with original page visuals and editable text…');const children=[...visualPages,new lib.Paragraph({children:[new lib.PageBreak()] }),new lib.Paragraph({heading:lib.HeadingLevel.HEADING_1,children:[new lib.TextRun({text:'Editable text extracted from PDF'})]}),new lib.Paragraph({children:[new lib.TextRun({text:'The pages above preserve the original appearance, including pictures, charts and layout. Edit the extracted text below; the page images themselves are not individual editable objects.'})]})];editablePages.forEach((pageParagraphs,index)=>{children.push(new lib.Paragraph({heading:lib.HeadingLevel.HEADING_2,children:[new lib.TextRun({text:'Page '+(index+1)})]}));children.push(...pageParagraphs)});const doc=new lib.Document({sections:[{properties:{page:{margin:{top:500,right:500,bottom:500,left:500}}},children}]});const blob=await lib.Packer.toBlob(doc);triggerDownload(blob,safeBaseName(f.name)+'.docx');setConvertStatus('pdf-word-status','✓ Word downloaded · original page visuals preserved + '+extracted.toLocaleString()+' characters of editable text. Text is editable in the second section; page images are visual copies.');log('PDF converted to Word with visuals and editable text',f.name+' · '+pdf.numPages+' pages')}catch(e){console.error(e);setConvertStatus('pdf-word-status','Could not convert: '+e.message)}finally{if(pdf)try{await pdf.destroy()}catch(_){}wordButton.disabled=!selectedWordPdf}}
+wordButton.onclick=async()=>{
+ const f=selectedWordPdf;if(!f)return;wordButton.disabled=true;let pdf=null;
+ try{
+  const lib=window.docx;
+  if(!lib?.Document||!lib?.Paragraph||!lib?.TextRun||!lib?.Packer)throw Error('Word document library did not load. Refresh and try again.');
+  if(f.size>50*1024*1024)throw Error('Please choose a PDF smaller than 50 MB.');
+  setConvertStatus('pdf-word-status','Extracting editable text and layout…');
+  pdf=await openPdfFile(f);
+  const sections=[];let totalChars=0,totalLines=0,pagesWithoutText=0;
+  for(let p=1;p<=pdf.numPages;p++){
+   setConvertStatus('pdf-word-status','Converting editable text · page '+p+' of '+pdf.numPages+'…');
+   const page=await pdf.getPage(p),viewport=page.getViewport({scale:1});
+   const content=await page.getTextContent({includeMarkedContent:false});
+   const lines=[];
+   for(const item of content.items){
+    if(!item.str||!item.str.trim()||!item.transform)continue;
+    const x=Number(item.transform[4])||0,y=Number(item.transform[5])||0;
+    let line=lines.find(v=>Math.abs(v.y-y)<2.2);
+    if(!line){line={y,parts:[]};lines.push(line)}
+    line.parts.push({x,width:Number(item.width)||0,text:item.str,fontName:item.fontName||'',height:Number(item.height)||Math.abs(Number(item.transform[3]))||11});
+   }
+   lines.sort((a,b)=>b.y-a.y);
+   const children=[];let previousY=viewport.height;
+   for(const line of lines){
+    line.parts.sort((a,b)=>a.x-b.x);
+    const first=line.parts[0],fontSize=Math.max(8,Math.min(36,first.height||11));
+    const gap=Math.max(0,previousY-line.y-fontSize);
+    const runs=[];
+    for(let i=0;i<line.parts.length;i++){
+     const part=line.parts[i],name=part.fontName.toLowerCase();
+     const opts={text:part.text,font:'Arial',size:Math.round(Math.max(8,Math.min(36,part.height||fontSize))*2),bold:/bold|black|heavy|demi/.test(name),italics:/italic|oblique/.test(name)};
+     runs.push(new lib.TextRun(opts));
+     totalChars+=part.text.length;
+    }
+    children.push(new lib.Paragraph({
+     children:runs,
+     indent:{left:Math.max(0,Math.round(first.x*20))},
+     spacing:{before:Math.round(Math.min(gap,72)*20),after:0,line:276},
+     keepNext:false
+    }));
+    previousY=line.y;totalLines++;
+   }
+   if(!children.length){pagesWithoutText++;children.push(new lib.Paragraph({children:[new lib.TextRun({text:'No selectable text found on this page. If this is a scanned PDF, OCR is required.'})]}))}
+   sections.push({
+    properties:{page:{size:{width:Math.round(viewport.width*20),height:Math.round(viewport.height*20)},margin:{top:0,right:0,bottom:0,left:0}}},
+    children
+   });
+  }
+  setConvertStatus('pdf-word-status','Building editable Word document…');
+  const doc=new lib.Document({sections});
+  const blob=await lib.Packer.toBlob(doc);
+  triggerDownload(blob,safeBaseName(f.name)+'.docx');
+  const note=pagesWithoutText?' '+pagesWithoutText+' page(s) had no selectable text.':'';
+  setConvertStatus('pdf-word-status','✓ Editable Word file downloaded · '+totalLines+' editable text lines, '+totalChars.toLocaleString()+' characters.'+note+' Text layout is approximated; embedded pictures and scanned text are not transferred yet.');
+  log('PDF converted to editable Word text',f.name+' · '+pdf.numPages+' pages');
+ }catch(e){console.error(e);setConvertStatus('pdf-word-status','Could not convert: '+e.message)}
+ finally{if(pdf)try{await pdf.destroy()}catch(_){}wordButton.disabled=!selectedWordPdf}
+};
 const jpgPdf=bindSingleFile('pdf-jpg-input','pdf-jpg-status','pdf-jpg-convert');
 jpgPdf.button.onclick=async()=>{const f=jpgPdf.get();if(!f)return;jpgPdf.button.disabled=true;let pdf=null;try{if(!window.JSZip)throw Error('ZIP library did not load.');if(f.size>60*1024*1024)throw Error('Please choose a PDF smaller than 60 MB.');pdf=await openPdfFile(f);const zip=new JSZip();for(let p=1;p<=pdf.numPages;p++){setConvertStatus('pdf-jpg-status','Converting page '+p+' of '+pdf.numPages+'…');const page=await pdf.getPage(p),base=page.getViewport({scale:1}),scale=Math.min(2,Math.sqrt(12000000/(base.width*base.height))),v=page.getViewport({scale}),c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);const ctx=c.getContext('2d',{alpha:false});if(!ctx)throw Error('Your browser could not create a page canvas.');await page.render({canvasContext:ctx,viewport:v,background:'#fff'}).promise;const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!blob)throw Error('Could not render page '+p);zip.file(safeBaseName(f.name)+'-page-'+p+'.jpg',blob);c.width=c.height=1}const out=await zip.generateAsync({type:'blob'});triggerDownload(out,safeBaseName(f.name)+'-jpg-pages.zip');setConvertStatus('pdf-jpg-status','✓ '+pdf.numPages+' JPG images downloaded in a ZIP.');log('PDF converted to JPG',f.name)}catch(e){console.error(e);setConvertStatus('pdf-jpg-status','Could not convert: '+e.message)}finally{if(pdf)try{await pdf.destroy()}catch(_){}jpgPdf.button.disabled=!jpgPdf.get()}};
 let selectedImagesForPdf=[];$('image-pdf-input').onchange=e=>{selectedImagesForPdf=[...e.target.files];$('image-pdf-convert').disabled=!selectedImagesForPdf.length;setConvertStatus('image-pdf-status',selectedImagesForPdf.length?selectedImagesForPdf.length+' image(s) selected'+selectedFileInfo(selectedImagesForPdf):'No images selected')};
