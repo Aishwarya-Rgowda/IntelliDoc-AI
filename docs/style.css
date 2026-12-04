@@ -174,3 +174,52 @@ html{min-height:100%;overflow-y:auto;scroll-behavior:smooth}body{min-height:100v
 #page-converter .converter-status{font-size:9px;line-height:1.5;min-height:30px;padding:8px 2px;color:#8b93a2;overflow-wrap:anywhere}
 @media(max-width:1050px){#page-converter .converter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){#page-converter .converter-grid{grid-template-columns:1fr}#page-converter .page-heading{padding:20px;flex-direction:column}#page-converter .page-heading h1{font-size:24px}}
+
+
+/* Dashboard refresh: stronger typography, brighter accents and clearer cards */
+#page-dashboard .welcome-row{padding:27px 30px;margin-bottom:20px;border:1px solid #e5e1ff;border-radius:18px;background:linear-gradient(112deg,#eeeaff 0%,#f6f1ff 46%,#eaf6ff 100%);box-shadow:0 10px 30px #5944a00d}
+#page-dashboard .welcome-row .eyebrow{font-size:10px;letter-spacing:1.8px;color:#7665d5}
+#page-dashboard .welcome-row h1{font-size:34px;line-height:1.18;letter-spacing:-1.25px;color:#242344}
+#page-dashboard .welcome-row h1 span{font-size:25px;color:#f0a34c}
+#page-dashboard .welcome-row p{font-size:13px;color:#69728a;margin-top:7px}
+#page-dashboard .live-meta{font-size:10px;font-weight:700;color:#777d95;margin-top:13px}
+#page-dashboard .welcome-row>.primary-btn{font-size:12px;padding:14px 20px;border-radius:10px;background:linear-gradient(110deg,#6b58d7,#8b67df);font-weight:800}
+#page-dashboard .metric-grid{gap:16px;margin-bottom:20px}
+#page-dashboard .metric-card{padding:21px;border-radius:15px;min-height:130px;box-shadow:0 7px 22px #28335a0a;transition:transform .18s,box-shadow .18s}
+#page-dashboard .metric-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px #28335a14}
+#page-dashboard .metric-card:nth-child(1){background:linear-gradient(145deg,#fff,#f5f1ff);border-color:#e7e0ff}
+#page-dashboard .metric-card:nth-child(2){background:linear-gradient(145deg,#fff,#eff7ff);border-color:#dcecff}
+#page-dashboard .metric-card:nth-child(3){background:linear-gradient(145deg,#fff,#fff7e9);border-color:#f5e9d2}
+#page-dashboard .metric-card:nth-child(4){background:linear-gradient(145deg,#fff,#eefaf5);border-color:#dcefe7}
+#page-dashboard .metric-top{font-size:11px;font-weight:800;color:#69738a}
+#page-dashboard .metric-icon{width:38px;height:38px;border-radius:11px;font-size:18px}
+#page-dashboard .metric-card>strong{font-size:31px;letter-spacing:-.8px;margin:11px 0 5px;color:#252b43}
+#page-dashboard .metric-card>small{font-size:10px;color:#858da0;font-weight:600}
+#page-dashboard .dashboard-grid{gap:18px;margin-bottom:19px}
+#page-dashboard .surface{border-radius:15px;padding:23px;box-shadow:0 6px 22px #28335a08}
+#page-dashboard .surface-heading h2{font-size:17px;color:#29314a}
+#page-dashboard .surface-heading p{font-size:11px;color:#838ca0}
+#page-dashboard .eyebrow{font-size:9px}
+#page-dashboard .heading-icon{width:39px;height:39px;border-radius:12px;font-size:19px}
+#page-dashboard .upload-zone{min-height:175px;border-radius:13px;background:linear-gradient(145deg,#faf9ff,#f3f7ff);border-color:#bdb4ed}
+#page-dashboard .upload-cloud{width:43px;height:43px;font-size:24px;border-radius:13px}
+#page-dashboard .upload-zone b{font-size:13px;color:#343b55;font-weight:800}
+#page-dashboard .upload-zone>span:nth-of-type(2){font-size:11px;color:#818aa0}
+#page-dashboard .upload-zone small{font-size:10px}
+#page-dashboard .quick-actions .surface-heading{margin-bottom:15px}
+#page-dashboard .quick-link{gap:13px;padding:14px 4px;border-top-color:#eceef5}
+#page-dashboard .quick-symbol{width:39px;height:39px;border-radius:12px;font-size:19px}
+#page-dashboard .quick-link b{font-size:12px;font-weight:800;color:#343b54}
+#page-dashboard .quick-link small{font-size:10px;color:#858da0}
+#page-dashboard .quick-link em{font-size:16px}
+#page-dashboard .quick-link:hover{background:#faf9ff}
+#page-dashboard .quick-link.dashboard-converter-link .quick-symbol{background:#fff0ed;color:#e47761}
+#page-dashboard .recent-surface{padding:22px 24px}
+#page-dashboard .recent-row{padding:13px 3px}
+#page-dashboard .recent-meta b{font-size:11px}
+#page-dashboard .recent-meta small{font-size:9px}
+#page-dashboard .subtle-btn{font-size:11px}
+#page-dashboard .empty-inline{font-size:11px}
+@media(max-width:1050px){#page-dashboard .welcome-row h1{font-size:29px}#page-dashboard .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#page-dashboard .welcome-row{padding:21px;align-items:flex-start;gap:16px;flex-direction:column}#page-dashboard .welcome-row h1{font-size:26px}#page-dashboard .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#page-dashboard .metric-card{padding:15px;min-height:112px}#page-dashboard .metric-card>strong{font-size:25px}#page-dashboard .dashboard-grid{grid-template-columns:1fr}#page-dashboard .surface{padding:18px}}
+@media(max-width:420px){#page-dashboard .metric-grid{grid-template-columns:1fr 1fr}#page-dashboard .metric-top{font-size:10px}#page-dashboard .metric-icon{width:32px;height:32px}}
