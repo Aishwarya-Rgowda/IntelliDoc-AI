@@ -7,7 +7,7 @@ from pathlib import Path
 import fitz
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from pdf2docx import Converter
 
 router = APIRouter(prefix="/api/convert", tags=["Conversion"])
@@ -56,11 +56,11 @@ async def pdf_to_word(file: UploadFile = File(...)):
             except (ValueError, RuntimeError) as exc:
                 raise HTTPException(status_code=422, detail=str(exc)) from exc
             output_name = Path(filename).stem[:100] + ".docx"
-            return FileResponse(
-                path=destination,
+            payload = destination.read_bytes()
+            return Response(
+                content=payload,
                 media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                filename=output_name,
-                background=None,
+                headers={"Content-Disposition": f'attachment; filename="{output_name}"'},
             )
     except HTTPException:
         raise
