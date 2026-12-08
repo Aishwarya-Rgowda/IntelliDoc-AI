@@ -119,12 +119,17 @@ update();renderActivity();refreshDashboardMeta();setInterval(refreshDashboardMet
   document.getElementById('auth-subtitle').textContent=mode==='login'?'Sign in to continue to your document workspace.':'Set up your personal document workspace.';
   document.getElementById('auth-name-wrap').hidden=mode==='login';
   document.getElementById('auth-name').required=mode==='register';
+  document.getElementById('auth-phone-wrap').hidden=mode==='login';
+  document.getElementById('auth-phone').required=mode==='register';
+  document.getElementById('auth-confirm-wrap').hidden=mode==='login';
+  document.getElementById('auth-confirm-password').required=mode==='register';
   document.getElementById('auth-password').autocomplete=mode==='login'?'current-password':'new-password';
+  document.getElementById('auth-password').placeholder=mode==='login'?'Enter your password':'Create a password (8+ characters)';
   document.getElementById('auth-submit').textContent=mode==='login'?'Sign in':'Create account';
  }
  if(open)open.addEventListener('click',showAuth);
  if(close)close.addEventListener('click',hideAuth);
  if(overlay)overlay.addEventListener('click',e=>{if(e.target===overlay)hideAuth()});
  document.querySelectorAll('[data-auth-tab]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.authTab)));
- if(form)form.addEventListener('submit',e=>{e.preventDefault();toast('The account service is not connected yet. Login and registration will work after backend deployment.');});
+ if(form)form.addEventListener('submit',e=>{e.preventDefault();if(mode==='register'){const password=document.getElementById('auth-password').value;const confirm=document.getElementById('auth-confirm-password').value;if(password!==confirm){document.getElementById('auth-confirm-password').setCustomValidity('Passwords do not match.');document.getElementById('auth-confirm-password').reportValidity();return;}document.getElementById('auth-confirm-password').setCustomValidity('');}toast(mode==='register'?'Registration preview only: connect the backend to create your account.':'Login preview only: connect the backend to sign in.');});
 })();
