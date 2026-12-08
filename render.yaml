@@ -15,7 +15,7 @@ services:
         value: /var/data/uploads
       - key: MAX_UPLOAD_MB
         value: "10"
-      - key: CORS_ORIGINS
+      - key: ADMIN_EMAILS\n        sync: false\n      - key: CORS_ORIGINS
         value: https://aishwarya-rgowda.github.io
       - key: ENABLE_SEMANTIC_SEARCH
         value: "false"
