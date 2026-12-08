@@ -65,7 +65,14 @@ pytest -q
 | GET | /api/documents/duplicates | Find duplicate documents |
 | GET | /api/documents/anomalies | Review extraction-quality warnings |
 | GET | /api/admin/dashboard | Admin-only usage overview |
+| GET | /api/admin/users | Admin-only registered-user list (never includes passwords) |
+| GET | /api/admin/feedback | Admin-only feedback and ratings |
+| POST | /api/feedback | Submit feedback for the signed-in user |
 | GET | /api/health | Health check |
+
+## Developer dashboard
+
+The developer dashboard is protected by the `ADMIN_EMAILS` environment variable. Set it on the backend host to a comma-separated allowlist of the exact email address(es) that should have administrator access. Do not hardcode administrator emails in frontend code. The dashboard lists registration details and feedback only; it never returns password hashes or passwords. User feedback requires an authenticated session.
 
 ## Deployment notes
 The `docs/` folder is a static GitHub Pages demo. It runs in the browser and stores demo data temporarily in that browser session. It does not run the FastAPI backend.
