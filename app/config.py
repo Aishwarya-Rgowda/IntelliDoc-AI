@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-APP_NAME = os.getenv("APP_NAME", "IntelliDoc AI")
+APP_NAME = os.getenv("APP_NAME", "Vakyora AI")
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development").lower()
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-this-secret")
 if ENVIRONMENT == "production" and (len(SECRET_KEY) < 32 or SECRET_KEY == "dev-only-change-this-secret"):
