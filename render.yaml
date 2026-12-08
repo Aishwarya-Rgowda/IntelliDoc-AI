@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: vakyora-ai-api
+    name: intellidoc-ai-api
     runtime: docker
     plan: starter
     healthCheckPath: /api/health
@@ -22,6 +22,6 @@ services:
       - key: ENABLE_SEMANTIC_SEARCH
         value: "false"
     disk:
-      name: vakyora-data
+      name: intellidoc-data
       mountPath: /var/data
       sizeGB: 1
