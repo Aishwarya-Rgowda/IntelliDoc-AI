@@ -437,3 +437,92 @@ body{background:#101113;color:#f3f4f6}
  .sidebar{background:#141518;border-right:1px solid #30333a}
  .topbar{background:#151619}
 }
+
+
+/* Vakyora — refined midnight blue professional palette */
+:root{
+ --bg:#0d1422;--surface:#151f30;--ink:#edf3fc;--muted:#9aa9bd;
+ --line:#29384c;--purple:#668cf5;--purple-dark:#5277df;
+ --nav:#101a2a;--nav-muted:#a8b6ca;--green:#55c6a1;color-scheme:dark
+}
+body{background:#0d1422;color:#edf3fc}
+.sidebar{background:#101a2a;border-right:1px solid #26364c}
+.brand-mark{background:linear-gradient(145deg,#7ea5ff,#466bd1);box-shadow:0 5px 18px #4776d933}
+.brand em{color:#9bb7ff}
+.workspace-switch{background:#172438;border-color:#2b3c54}
+.workspace-avatar{background:#263a58;color:#a9c2ff}
+.nav-label{color:#71839d}
+.nav-item{color:#a8b6ca}
+.nav-item:hover{background:#1b2a40;color:#f5f8ff}
+.nav-item.active{background:#203453;color:#c5d7ff;box-shadow:inset 2px 0 #7ea5ff}
+.sidebar-signature{background:#172438;border-color:#2b3c54}
+.sidebar-signature>span{background:#263a58;color:#a9c2ff}
+.sidebar-signature b{color:#edf3fc}.sidebar-signature small{color:#91a2ba}
+.main-area{background:#0d1422}
+.topbar{background:#111b2b;border-color:#26364b}
+.breadcrumbs{color:#7f90a8}.breadcrumbs strong{color:#eaf1fb}
+.system-status{color:#9eacc0}
+.icon-button{background:#1b2a3e;border-color:#34465e;color:#c3d0e2}
+.welcome-row{background:radial-gradient(ellipse at 88% 15%,#385a9630,transparent 38%),linear-gradient(110deg,#1b2b43,#172235 65%,#1c2c43);border:1px solid #344966;box-shadow:0 14px 35px #050b1533}
+.welcome-row h1,.page-heading h1{color:#f3f7ff}
+.welcome-row h1 span{color:#9bbaff}
+.welcome-row p,.page-heading p{color:#aab8cb}
+.eyebrow{color:#9bb7f5}
+.live-meta{color:#94a5bd}.live-meta b{color:#9ed9c8}
+.live-dot{background:#5ac7a3;box-shadow:0 0 0 4px #5ac7a31c}
+.primary-btn{background:linear-gradient(135deg,#648bf0,#4c70d1);border:1px solid #8ba9ff45;box-shadow:0 5px 16px #4269ca30}
+.primary-btn:hover{background:linear-gradient(135deg,#759aff,#5b7fe0)}
+.metric-card,.surface{background:linear-gradient(145deg,#19263a,#151f30);border:1px solid #2c3c52;color:#edf3fc;box-shadow:0 8px 24px #050b1526}
+.metric-top{color:#a7b5c9}.metric-card>strong{color:#f3f7ff}
+.metric-card>small{color:#91a1b7}
+.metric-icon.violet,.metric-icon.blue,.metric-icon.amber,.metric-icon.green,.heading-icon,.quick-symbol{background:#263955;color:#a9c2ff}
+.dashboard-grid{gap:16px}
+.surface-heading h2{color:#f1f5fc}.surface-heading p{color:#9eacc0}
+.upload-zone{background:linear-gradient(145deg,#1a2a41,#172438);border:1px dashed #5876a7;color:#eef4ff}
+.upload-zone:hover,.upload-zone.drag{background:#203451;border-color:#91b2ff}
+.upload-cloud{background:linear-gradient(145deg,#648bf0,#4c70d1);color:#fff;box-shadow:0 5px 18px #4269ca40}
+.upload-zone b{color:#f1f5fc}
+.upload-zone>span:nth-of-type(2),.upload-zone small{color:#a6b5c9}
+.upload-zone u{color:#a9c2ff}
+.quick-link{border-color:#2d3d53;background:transparent}
+.quick-link b{color:#eaf1fb}.quick-link small{color:#9eacc0}
+.quick-link em,.subtle-btn{color:#9bb7ff}
+.quick-link:hover{background:#1e2d42}
+.recent-row{border-color:#2d3d53}
+.recent-meta b{color:#edf3fc}.recent-meta small,.result-meta{color:#9eacc0}
+.empty-inline{color:#9eacc0}
+.toolbar,.table-surface,.chat-panel,.assistant-aside,.tool-intro,.scan-banner,.activity-surface,.setting-card{background:#172337;border-color:#2d3e55;color:#edf3fc}
+.search-field input,.composer-row textarea{background:transparent;color:#f3f7ff}
+.search-field input::placeholder,.composer-row textarea::placeholder{color:#8293aa}
+.table-head,.document-row,.recent-row,.tip,.setting-line{border-color:#2c3d53}
+.table-head{color:#91a2b9}.document-row{color:#c2cede}
+.doc-name b,.setting-line b{color:#edf3fc}
+.row-action{background:#293b54;color:#b9ceff}
+.chat-header{background:#1c2b41;border-color:#30435d}
+.chat-header b{color:#f4f7fc}.chat-header small,.chat-context{color:#a7b6ca}
+.assistant-avatar,.welcome-spark{background:linear-gradient(145deg,#648bf0,#4c70d1);color:white}
+.chat-history{background:radial-gradient(ellipse at 50% 0%,#263a5730,#141f30 70%)}
+.welcome-message h2{color:#f3f7ff}.welcome-message p{color:#aab8cb}
+.suggestion-grid button{background:#1e2d42;border-color:#3b506d;color:#dce7f7}
+.suggestion-grid button:hover{background:#293d5a;border-color:#7899e6}
+.chat-composer{background:#172337;border-color:#2d3e55}
+.chat-controls label{color:#b0bed0}
+.chat-composer select,.tool-intro select{background:#1e2d42;border-color:#3b506d;color:#e5edf8}
+.composer-row{background:#1c2a3e;border-color:#3b506d}
+.composer-row:focus-within{border-color:#83a5ff;box-shadow:0 0 0 3px #648bf01c}
+.send-btn{background:linear-gradient(145deg,#648bf0,#4c70d1);box-shadow:0 4px 14px #4269ca35}
+.chat-composer>small{color:#8fa0b7}
+.chat-bubble.user{background:linear-gradient(110deg,#3e5fae,#4e70c1);color:#fff}
+.chat-bubble.assistant{background:#26364c;color:#e8eef8}
+.chat-bubble .source{border-color:#435c80;color:#b5caff}
+.assistant-aside h3,.tip b,.tool-intro h2,.scan-banner h2,.setting-card h3{color:#f0f5fc}
+.tip p,.tool-intro p,.scan-banner p,.setting-card>p{color:#a5b3c6}
+.empty-large{background:#19263a;border-color:#354966;color:#aab8cb}
+.empty-large b{color:#f0f5fc}
+.result-card{background:#1a283c;border-color:#35465f}
+.result-card h3{color:#f1f5fc}.result-card p{color:#bac7d8}
+.notice-box{background:#1e3042;border-color:#3c5870;color:#c8d8e8}
+.app-footer{color:#8495ad}.app-footer span:first-child{color:#a9c2ff}
+.toast{background:#26364c;border:1px solid #496387;color:white}
+.feature-pill{background:#22344d;border-color:#3b5474;color:#b9ceff}
+@media(max-width:720px){.sidebar{background:#101a2a;border-right:1px solid #26364c}.topbar{background:#111b2b}}
