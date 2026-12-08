@@ -526,3 +526,38 @@ body{background:#0d1422;color:#edf3fc}
 .toast{background:#26364c;border:1px solid #496387;color:white}
 .feature-pill{background:#22344d;border-color:#3b5474;color:#b9ceff}
 @media(max-width:720px){.sidebar{background:#101a2a;border-right:1px solid #26364c}.topbar{background:#111b2b}}
+
+/* Project story and polished account entry */
+.auth-open{border:1px solid #3b506d;background:#1e2d42;color:#dce7f7;border-radius:8px;padding:9px 14px;font:700 10px 'DM Sans';cursor:pointer}
+.auth-open:hover{border-color:#83a5ff;background:#263955}
+.about-hero{display:flex;align-items:center;gap:25px;padding:30px;margin-bottom:16px;background:linear-gradient(115deg,#1b2b43,#172235 65%,#1c2c43)}
+.about-mark{flex:0 0 76px;height:76px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(145deg,#7ea5ff,#466bd1);font:900 40px Manrope;color:white;box-shadow:0 12px 30px #4776d933}
+.about-hero h2{font:800 24px Manrope;color:#f3f7ff;margin:8px 0}
+.about-hero p,.about-card p,.about-card li{color:#aab8cb;font-size:12px;line-height:1.8}
+.about-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.about-card{padding:23px}
+.about-number{font-size:9px;font-weight:800;letter-spacing:1.4px;color:#9bb7f5}
+.about-card h3{font:800 16px Manrope;color:#f1f5fc;margin:12px 0 7px}
+.about-card ul{padding-left:18px;margin:8px 0}
+.about-card li{padding:3px 0}
+.about-footnote{padding:18px 4px;color:#8192aa;font-size:10px}
+.auth-overlay{position:fixed;inset:0;z-index:100;background:#050a13c9;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:18px}
+.auth-overlay.visible{display:flex}
+.auth-card{width:min(100%,430px);position:relative;padding:30px;border-radius:18px;background:#172337;border:1px solid #3a4d67;box-shadow:0 25px 90px #0008}
+.auth-close{position:absolute;right:17px;top:13px;border:0;background:transparent;color:#aab8cb;font-size:26px;cursor:pointer}
+.auth-brand{display:flex;align-items:center;gap:11px;font:800 19px Manrope;color:#f3f7ff;margin-bottom:26px}
+.auth-brand em{font-style:normal;color:#9bb7ff}
+.auth-brand .brand-mark{width:35px;height:35px;border-radius:10px}
+.auth-brand .brand-orbit{font-size:18px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:9px;background:#101b2b;margin-bottom:22px}
+.auth-tab{border:0;background:transparent;color:#91a2b9;padding:10px;border-radius:7px;font:700 11px 'DM Sans';cursor:pointer}
+.auth-tab.active{background:#2a3e5a;color:#eaf1fb}
+.auth-content h2{font:800 23px Manrope;color:#f3f7ff;margin:0 0 5px}
+.auth-content>p{color:#9eacc0;font-size:11px;margin:0 0 22px}
+.auth-content form{display:grid;gap:14px}
+.auth-content label{display:grid;gap:7px;color:#c3cede;font-size:10px;font-weight:700}
+.auth-content input{width:100%;padding:12px 13px;border:1px solid #3b506d;border-radius:8px;background:#101b2b;color:#f3f7ff;font:12px 'DM Sans';outline:none}
+.auth-content input:focus{border-color:#83a5ff;box-shadow:0 0 0 3px #648bf01c}
+.auth-submit{width:100%;margin-top:5px;padding:13px}
+.auth-note{display:block;margin-top:18px;color:#899ab1;font-size:9px;line-height:1.65}
+@media(max-width:650px){.about-grid{grid-template-columns:1fr}.about-hero{align-items:flex-start;padding:20px;gap:15px}.about-mark{flex-basis:54px;height:54px;border-radius:15px;font-size:29px}.about-hero h2{font-size:19px}.auth-card{padding:24px 20px}}
