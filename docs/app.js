@@ -21,18 +21,14 @@ $('clear-files').onclick=()=>{if(!docs.length)return toast('Your library is alre
 function scoped(){return docs}
 function setLocalStatus(message){const el=$('local-ai-status');if(el)el.textContent=message}
 async function loadLocalAI(){
- if(localAIEngine||localAILoading)return;
- if(!navigator.gpu){setLocalStatus('This browser/device does not support WebGPU. Try the latest Chrome or Edge on a compatible computer.');toast('WebGPU is not available on this device.');return}
- localAILoading=true;const button=$('enable-local-ai');button.disabled=true;button.textContent='Preparing AI…';setLocalStatus('Connecting to the free model. Keep this tab open while it downloads.');
- try{
-  const webllm=await import('https://esm.run/@mlc-ai/web-llm');
-  localAIEngine=await webllm.CreateMLCEngine(LOCAL_MODEL,{initProgressCallback:(report)=>{const msg=report&&report.text?report.text:'Preparing local model…';setLocalStatus(msg);button.textContent='Loading AI…'}});
-  button.textContent='✓ AI ready';button.disabled=true;setLocalStatus('Your local AI is ready. Messages and uploaded documents stay in this browser.');toast('Your free local AI is ready!');log('Local AI activated','On-device model loaded');
- }catch(error){console.error(error);button.disabled=false;button.textContent='Try loading AI again';setLocalStatus('Could not load the model. Check your internet connection, browser WebGPU support and available memory. No payment or API key is needed.');toast('Could not load local AI.');}
+ if(localAIEngine)return true;
+ if(localAILoading){while(localAILoading)await new Promise(resolve=>setTimeout(resolve,250));return !!localAIEngine}
+ if(!navigator.gpu){toast('This browser does not support the AI model. Try Chrome or Edge on a compatible device.');return false}
+ localAILoading=true;
+ try{const webllm=await import('https://esm.run/@mlc-ai/web-llm');localAIEngine=await webllm.CreateMLCEngine(LOCAL_MODEL,{initProgressCallback:report=>{const active=document.querySelector('.chat-bubble.assistant:last-child');if(active&&active.textContent.includes('Getting Vakyora ready'))active.textContent=report?.text||'Preparing Vakyora…'}});toast('Vakyora is ready.');return true}
+ catch(error){console.error(error);toast('Could not start Vakyora. Check your connection and device support.');return false}
  finally{localAILoading=false}
-}
-$('enable-local-ai').onclick=loadLocalAI;
-function relevantContext(ds,query){
+}function relevantContext(ds,query){
  const ranked=[];ds.forEach(d=>sentences(d.text).forEach((s,i)=>{const n=score(s,query);if(n>0)ranked.push({s,n,name:d.name,index:i})}));
  ranked.sort((a,b)=>b.n-a.n);
  let selected=ranked.slice(0,9);
@@ -78,14 +74,11 @@ async function ask(q){
   history.insertAdjacentHTML('beforeend','<div class="chat-bubble assistant">'+rows+'<span class="source">DOCUMENT DETAILS · Page counts are read directly from each PDF.</span></div>');
  }else if(!localAIEngine){
   const typingId='typing-'+Date.now();history.insertAdjacentHTML('beforeend','<div class="chat-bubble assistant" id="'+typingId+'">Getting Vakyora ready…</div>');history.scrollTop=history.scrollHeight;$('ask-btn').disabled=true;
-  try{await loadLocalAI();const typing=$(typingId);if(typing)typing.remove();if(localAIEngine){$('ask-btn').disabled=false;await ask(query);return}else{showAssistantAnswer(history,'Vakyora could not start on this browser. Please try the latest Chrome or Edge on a device that supports WebGPU.',[])}}
-  catch(error){console.error(error);const typing=$(typingId);if(typing)typing.textContent='Vakyora could not start. Please try again.'}
+  try{const ready=await loadLocalAI();const typing=$(typingId);if(typing)typing.remove();if(ready){const result=await generateLocalAnswer(query,ds);showAssistantAnswer(history,result.answer,result.sources)}else{showAssistantAnswer(history,'Vakyora could not start on this browser. Try the latest Chrome or Edge on a compatible device.',[])}}catch(error){console.error(error);const typing=$(typingId);if(typing)typing.textContent='Vakyora could not complete that answer. Please try again.'}
  }else if(localAIEngine){
   const typingId='typing-'+Date.now();history.insertAdjacentHTML('beforeend','<div class="chat-bubble assistant" id="'+typingId+'">Thinking…</div>');history.scrollTop=history.scrollHeight;$('ask-btn').disabled=true;
   try{const result=await generateLocalAnswer(query,ds);const typing=$(typingId);if(typing){typing.remove()}showAssistantAnswer(history,result.answer,result.sources)}
   catch(error){console.error(error);const typing=$(typingId);if(typing)typing.textContent='Sorry, I hit a local model error. Please try asking again.';toast('Local AI could not complete that answer.')}
- }else if(!ds.length){
-  showAssistantAnswer(history,'I can chat with you about general topics once the free local AI is loaded. Tap “Load free local AI” above. It downloads a model to this browser; no API key, subscription or paid server is used.',[]);
  }else{
   const isSummary=/summari[sz]|what is this (paper|document)|what.*(about|topic)|paper about|document about|explain this/i.test(lower);
   const isConclusion=/conclusion|findings|results|outcome/i.test(lower);
@@ -96,7 +89,7 @@ async function ask(q){
   ranked.sort((a,b)=>b.n-a.n);const best=ranked.slice(0,6);
   let answer='';
   if(isSummary&&!best.length){answer=ds.map(d=>sentences(d.text).slice(0,5).map(s=>'• '+s).join('\n')).join('\n\n')}
-  else answer=best.length?best.map(x=>'“'+x.s+'”').join('\n\n'):'I couldn’t find a close text match. Try loading the free local AI above for more flexible, natural-language answers, or rephrase using a topic from your document.';
+  else answer=best.length?best.map(x=>'“'+x.s+'”').join('\n\n'):'I couldn’t find a close text match. Try rephrasing with a topic or phrase from your document.';
   showAssistantAnswer(history,answer,best.length?[{name:[...new Set(best.map(x=>x.name))].join(', ')}]:[]);
  }
  history.scrollTop=history.scrollHeight;$('question').value='';$('ask-btn').disabled=false;log('Assistant message',query);
