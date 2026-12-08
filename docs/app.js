@@ -3,7 +3,7 @@ let localAIEngine=null,localAILoading=false;const conversation=[];const LOCAL_MO
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 const words=t=>(t.toLowerCase().match(/[a-z0-9]{2,}/g)||[]).filter(w=>!stopWords.has(w));const countWords=t=>(t.match(/\b[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)?\b/gu)||[]).length;const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const sentences=t=>(t.match(/[^.!?\n]+[.!?]?/g)||[]).map(s=>s.trim()).filter(s=>s.length>20);const score=(s,q)=>{const set=new Set(words(s));return words(q).reduce((n,w)=>n+(set.has(w)?1:0),0)};
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
-function refreshDashboardMeta(){const now=new Date();const hour=now.getHours();const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';const title=$('dashboard-greeting');if(title)title.innerHTML='Your knowledge, in focus. <span>✦</span>';$('dashboard-date').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase()+' · YOUR WORKSPACE';$('dashboard-clock').textContent=now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function refreshDashboardMeta(){const now=new Date();const hour=now.getHours();const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';const title=$('dashboard-greeting');if(title)title.textContent='Everything you need to understand your files.';$('dashboard-date').textContent=now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase()+' · YOUR WORKSPACE';$('dashboard-clock').textContent=now.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
 function markDashboardUpdated(){const el=$('dashboard-updated');if(el)el.textContent='Updated '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
 function log(action,detail){activity.unshift({action,detail,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});renderActivity();$('metric-activity').textContent=activity.length}
 function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const btn=document.querySelector('.nav-item[data-page="'+page+'"]');$('crumb-current').textContent=btn?btn.textContent.trim():page;$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
@@ -102,3 +102,29 @@ $('run-quality').onclick=()=>{if(!docs.length)return toast('Upload a document fi
 $('clear-activity').onclick=()=>{activity.length=0;renderActivity();$('metric-activity').textContent='0';toast('Activity history cleared')};
 update();renderActivity();refreshDashboardMeta();setInterval(refreshDashboardMeta,1000);
 
+
+/* About page and account interface */
+(function(){
+ const overlay=document.getElementById('auth-overlay');
+ const open=document.getElementById('open-auth');
+ const close=document.getElementById('close-auth');
+ const form=document.getElementById('auth-form');
+ let mode='login';
+ function showAuth(){overlay.classList.add('visible');overlay.setAttribute('aria-hidden','false')}
+ function hideAuth(){overlay.classList.remove('visible');overlay.setAttribute('aria-hidden','true')}
+ function setMode(next){
+  mode=next;
+  document.querySelectorAll('[data-auth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.authTab===mode));
+  document.getElementById('auth-title').textContent=mode==='login'?'Welcome back':'Create your Vakyora account';
+  document.getElementById('auth-subtitle').textContent=mode==='login'?'Sign in to continue to your document workspace.':'Set up your personal document workspace.';
+  document.getElementById('auth-name-wrap').hidden=mode==='login';
+  document.getElementById('auth-name').required=mode==='register';
+  document.getElementById('auth-password').autocomplete=mode==='login'?'current-password':'new-password';
+  document.getElementById('auth-submit').textContent=mode==='login'?'Sign in':'Create account';
+ }
+ if(open)open.addEventListener('click',showAuth);
+ if(close)close.addEventListener('click',hideAuth);
+ if(overlay)overlay.addEventListener('click',e=>{if(e.target===overlay)hideAuth()});
+ document.querySelectorAll('[data-auth-tab]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.authTab)));
+ if(form)form.addEventListener('submit',e=>{e.preventDefault();toast('The account service is not connected yet. Login and registration will work after backend deployment.');});
+})();
