@@ -101,35 +101,3 @@ $('run-duplicates').onclick=()=>{if(docs.length<2)return toast('Upload at least 
 $('run-quality').onclick=()=>{if(!docs.length)return toast('Upload a document first.');$('quality-results').innerHTML=docs.map(d=>{const w=words(d.text),unique=new Set(w).size,ratio=w.length?unique/w.length:0,flags=[];if(w.length<40)flags.push('Very short extracted text');if(w.length>30000)flags.push('Unusually long extracted text');if(ratio<.18)flags.push('Low vocabulary variety');return '<article class="result-card"><h3>'+esc(d.name)+'</h3><div class="result-meta">'+w.length.toLocaleString()+' words · '+unique.toLocaleString()+' unique terms · '+Math.round(ratio*100)+'% vocabulary variety</div><p>'+(flags.length?'⚠ '+flags.join(' · '):'✓ No basic text-quality flags detected')+'</p><div class="result-meta">These lightweight checks do not verify authenticity, correctness or fraud.</div></article>'}).join('');log('Quality analysis completed',docs.length+' documents analyzed');toast('Document checks complete')}
 $('clear-activity').onclick=()=>{activity.length=0;renderActivity();$('metric-activity').textContent='0';toast('Activity history cleared')};
 update();renderActivity();refreshDashboardMeta();setInterval(refreshDashboardMeta,1000);
-
-
-/* About page and account interface */
-(function(){
- const overlay=document.getElementById('auth-overlay');
- const open=document.getElementById('open-auth');
- const close=document.getElementById('close-auth');
- const form=document.getElementById('auth-form');
- let mode='login';
- function showAuth(){overlay.classList.add('visible');overlay.setAttribute('aria-hidden','false')}
- function hideAuth(){overlay.classList.remove('visible');overlay.setAttribute('aria-hidden','true')}
- function setMode(next){
-  mode=next;
-  document.querySelectorAll('[data-auth-tab]').forEach(b=>b.classList.toggle('active',b.dataset.authTab===mode));
-  document.getElementById('auth-title').textContent=mode==='login'?'Welcome back':'Create your Vakyora account';
-  document.getElementById('auth-subtitle').textContent=mode==='login'?'Sign in to continue to your document workspace.':'Set up your personal document workspace.';
-  document.getElementById('auth-name-wrap').hidden=mode==='login';
-  document.getElementById('auth-name').required=mode==='register';
-  document.getElementById('auth-phone-wrap').hidden=mode==='login';
-  document.getElementById('auth-phone').required=mode==='register';
-  document.getElementById('auth-confirm-wrap').hidden=mode==='login';
-  document.getElementById('auth-confirm-password').required=mode==='register';
-  document.getElementById('auth-password').autocomplete=mode==='login'?'current-password':'new-password';
-  document.getElementById('auth-password').placeholder=mode==='login'?'Enter your password':'Create a password (8+ characters)';
-  document.getElementById('auth-submit').textContent=mode==='login'?'Sign in':'Create account';
- }
- if(open)open.addEventListener('click',showAuth);
- if(close)close.addEventListener('click',hideAuth);
- if(overlay)overlay.addEventListener('click',e=>{if(e.target===overlay)hideAuth()});
- document.querySelectorAll('[data-auth-tab]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.authTab)));
- if(form)form.addEventListener('submit',e=>{e.preventDefault();if(mode==='register'){const password=document.getElementById('auth-password').value;const confirm=document.getElementById('auth-confirm-password').value;if(password!==confirm){document.getElementById('auth-confirm-password').setCustomValidity('Passwords do not match.');document.getElementById('auth-confirm-password').reportValidity();return;}document.getElementById('auth-confirm-password').setCustomValidity('');}toast(mode==='register'?'Registration preview only: connect the backend to create your account.':'Login preview only: connect the backend to sign in.');});
-})();
