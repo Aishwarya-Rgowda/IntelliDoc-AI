@@ -8,7 +8,7 @@ function markDashboardUpdated(){const el=$('dashboard-updated');if(el)el.textCon
 function log(action,detail){activity.unshift({action,detail,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});renderActivity();$('metric-activity').textContent=activity.length}
 function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const btn=document.querySelector('.nav-item[data-page="'+page+'"]');$('crumb-current').textContent=btn?btn.textContent.trim():page;$('sidebar').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));$('mobile-menu').onclick=()=>$('sidebar').classList.toggle('open');
-function update(){const count=docs.length;markDashboardUpdated();const total=docs.reduce((n,d)=>n+d.words,0);const size=docs.reduce((n,d)=>n+d.size,0);$('metric-docs').textContent=count;$('metric-words').textContent=total.toLocaleString();$('metric-size').textContent=size<1024?'0 KB':(size/1024).toFixed(0)+' KB';$('nav-doc-count').textContent=count;$('document-total').textContent=count+' document'+(count===1?'':'s');$('doc-scope').innerHTML='<option value="all">Ask all documents</option><option value="general">Chat freely · no documents</option>';$('summary-scope').innerHTML='<option value="all">All documents</option>';docs.forEach(d=>{for(const id of ['doc-scope','summary-scope']){const o=document.createElement('option');o.value=d.id;o.textContent=d.name;$(id).append(o)}});renderFiles();renderRecent()}
+function update(){const count=docs.length;markDashboardUpdated();const total=docs.reduce((n,d)=>n+d.words,0);const size=docs.reduce((n,d)=>n+d.size,0);$('metric-docs').textContent=count;$('metric-words').textContent=total.toLocaleString();$('metric-size').textContent=size<1024?'0 KB':(size/1024).toFixed(0)+' KB';$('nav-doc-count').textContent=count;$('document-total').textContent=count+' document'+(count===1?'':'s');$('summary-scope').innerHTML='<option value="all">All documents</option>';docs.forEach(d=>{const o=document.createElement('option');o.value=d.id;o.textContent=d.name;$('summary-scope').append(o)});renderFiles();renderRecent()}
 function renderFiles(){const q=($('document-search').value||'').toLowerCase();const list=docs.filter(d=>d.name.toLowerCase().includes(q));$('file-list').innerHTML=list.length?list.map(d=>'<div class="document-row"><div class="doc-name"><span class="file-icon '+d.type.toLowerCase()+'">'+d.type+'</span><b title="'+esc(d.name)+'">'+esc(d.name)+'</b></div><span>'+d.type+'</span><span>'+d.words.toLocaleString()+'</span><span class="added-col">'+d.added+'</span><span><button class="row-action" data-remove="'+d.id+'" aria-label="Delete '+esc(d.name)+'">Delete</button></span></div>').join(''):'<div class="empty-inline">No matching documents. Upload a file to get started.</div>';document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>removeDoc(b.dataset.remove))}
 function renderRecent(){const target=$('dashboard-recent');target.innerHTML=docs.length?docs.slice(-4).reverse().map(d=>'<div class="recent-row"><span class="file-icon '+d.type.toLowerCase()+'">'+d.type+'</span><div class="recent-meta"><b>'+esc(d.name)+'</b><small>'+d.words.toLocaleString()+' words · Added '+d.added+'</small></div><span class="result-meta">Ready</span></div>').join(''):'<div class="empty-inline">Your recent documents will appear here after upload.</div>'}
 function renderActivity(){const el=$('activity-list');if(!activity.length){el.innerHTML='<div class="empty-inline">Your activity will appear here.</div>';return}el.innerHTML=activity.map(a=>'<div class="activity-row"><span class="activity-dot"></span><div><b>'+esc(a.action)+'</b><small>'+esc(a.detail)+' · '+a.time+'</small></div></div>').join('')}
@@ -18,7 +18,7 @@ async function addFiles(files){for(const file of files){try{if(docs.some(d=>d.na
 $('file-input').onchange=e=>addFiles([...e.target.files]);$('file-input-secondary').onchange=e=>addFiles([...e.target.files]);const dz=$('dropzone');['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));$('document-search').oninput=renderFiles;
 $('clear-files').onclick=()=>{if(!docs.length)return toast('Your library is already empty.');if(confirm('Remove all documents from this temporary workspace?')){const n=docs.length;docs.length=0;update();log('Library cleared',n+' documents removed');toast('Library cleared')}};
 
-function scoped(id){const v=$(id).value;return v==='general'?[]:v==='all'?docs:docs.filter(d=>d.id===v)}
+function scoped(){return docs}
 function setLocalStatus(message){const el=$('local-ai-status');if(el)el.textContent=message}
 async function loadLocalAI(){
  if(localAIEngine||localAILoading)return;
@@ -41,7 +41,7 @@ function relevantContext(ds,query){
  return selected.slice(0,9).map((x,i)=>({text:x.s,name:x.name,source:i+1}));
 }
 async function generateLocalAnswer(query,ds){
- const langChoice=$('reply-language')?.value||'auto';const answerLang=langChoice==='kn'?'Kannada':langChoice==='en'?'English':/[ಅ-ಹ]/.test(query)?'Kannada':'the same language the user used (English or Kannada; if they mix both, naturally mix both).';
+ const answerLang='the same language as the user’s latest message, whatever language it is. Detect it automatically. If the user mixes languages, naturally mirror the mix.';
  let system='You are Vakyora, a warm, friendly, patient AI companion. Be conversational like a helpful human friend, not a formal robot. Reply in '+answerLang+'. If the user uses Kannada, reply in natural, simple Kannada script; if they use English, reply in simple English; if they mix Kannada and English, mirror that mix naturally. Keep explanations beginner-friendly, use short paragraphs and examples when useful, and be kind without overdoing emojis. Understand Kannada questions and answer them directly. Do not translate everything unless asked. Answer general questions using your knowledge. If a request is ambiguous, ask only one short clarifying question. Do not claim to have searched the internet or accessed anything outside this chat.';
  let sources=[];
  if(ds.length){
@@ -66,7 +66,7 @@ function showAssistantAnswer(history,answer,sources){
 }
 async function ask(q){
  const query=(q||$('question').value).trim();if(!query)return toast('Type a question first.');
- const ds=scoped('doc-scope'),lower=query.toLowerCase(),history=$('chat-history');
+ const ds=scoped(),lower=query.toLowerCase(),history=$('chat-history');
  if(history.querySelector('.welcome-message'))history.innerHTML='';
  history.insertAdjacentHTML('beforeend','<div class="chat-bubble user">'+esc(query)+'</div>');
  const isPages=/how many pages|page count|number of pages|pages does|pages in/i.test(lower);const isWordCount=/(how many|number of|total)\s+words?|word\s+count|count\s+the\s+words?/i.test(lower);
@@ -76,6 +76,10 @@ async function ask(q){
  }else if(isPages&&ds.length){
   const rows=ds.map(d=>'<p><b>'+esc(d.name)+'</b>: '+(d.pageCount===null?'Page count is available only for PDF files.':d.pageCount+' pages')+'</p>').join('');
   history.insertAdjacentHTML('beforeend','<div class="chat-bubble assistant">'+rows+'<span class="source">DOCUMENT DETAILS · Page counts are read directly from each PDF.</span></div>');
+ }else if(!localAIEngine){
+  const typingId='typing-'+Date.now();history.insertAdjacentHTML('beforeend','<div class="chat-bubble assistant" id="'+typingId+'">Getting Vakyora ready…</div>');history.scrollTop=history.scrollHeight;$('ask-btn').disabled=true;
+  try{await loadLocalAI();const typing=$(typingId);if(typing)typing.remove();if(localAIEngine){$('ask-btn').disabled=false;await ask(query);return}else{showAssistantAnswer(history,'Vakyora could not start on this browser. Please try the latest Chrome or Edge on a device that supports WebGPU.',[])}}
+  catch(error){console.error(error);const typing=$(typingId);if(typing)typing.textContent='Vakyora could not start. Please try again.'}
  }else if(localAIEngine){
   const typingId='typing-'+Date.now();history.insertAdjacentHTML('beforeend','<div class="chat-bubble assistant" id="'+typingId+'">Thinking…</div>');history.scrollTop=history.scrollHeight;$('ask-btn').disabled=true;
   try{const result=await generateLocalAnswer(query,ds);const typing=$(typingId);if(typing){typing.remove()}showAssistantAnswer(history,result.answer,result.sources)}
@@ -97,8 +101,7 @@ async function ask(q){
  }
  history.scrollTop=history.scrollHeight;$('question').value='';$('ask-btn').disabled=false;log('Assistant message',query);
 }
-const replyLanguage=$('reply-language');if(replyLanguage){replyLanguage.value=localStorage.getItem('intellidoc-reply-language')||'auto';replyLanguage.onchange=()=>localStorage.setItem('intellidoc-reply-language',replyLanguage.value)}
-$('ask-btn').onclick=()=>ask();$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))ask()});document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>ask(b.dataset.prompt));
+$('ask-btn').onclick=()=>ask();$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
 $('run-summary').onclick=()=>{const ds=scoped('summary-scope');if(!ds.length)return toast('Upload a document first.');$('summary-results').innerHTML=ds.map(d=>{const ranked=sentences(d.text).map((s,i)=>({s,i,n:score(s,d.text.slice(0,1800))})).sort((a,b)=>b.n-a.n).slice(0,6).sort((a,b)=>a.i-b.i);return '<article class="result-card"><h3>'+esc(d.name)+'</h3><div class="result-meta">'+d.words.toLocaleString()+' words · '+ranked.length+' key sentences selected</div>'+ranked.map(x=>'<p>• '+esc(x.s)+'</p>').join('')+'</article>'}).join('');log('Summary generated',ds.length+' document(s)');toast('Summary ready')}
 function shingles(t){const w=words(t),s=new Set();for(let i=0;i<w.length-2;i++)s.add(w.slice(i,i+3).join(' '));return s}function similarity(a,b){const A=shingles(a),B=shingles(b);let n=0;A.forEach(x=>{if(B.has(x))n++});return n/(A.size+B.size-n||1)}
 $('run-duplicates').onclick=()=>{if(docs.length<2)return toast('Upload at least two documents to compare.');const pairs=[];for(let i=0;i<docs.length;i++)for(let j=i+1;j<docs.length;j++){const s=similarity(docs[i].text,docs[j].text);if(s>=.15)pairs.push({a:docs[i].name,b:docs[j].name,s})}pairs.sort((a,b)=>b.s-a.s);$('duplicate-results').innerHTML=pairs.length?pairs.map(p=>'<article class="result-card"><h3>'+esc(p.a)+' ↔ '+esc(p.b)+'</h3><p>'+Math.round(p.s*100)+'% text similarity</p><div class="result-meta">Three-word phrase overlap · heuristic comparison, not proof of duplication</div></article>').join(''):'<div class="empty-large"><span>✓</span><b>No strong similarities detected</b><small>Try adding more related documents to compare.</small></div>';log('Duplicate scan completed',docs.length+' documents compared');toast('Comparison complete')}
