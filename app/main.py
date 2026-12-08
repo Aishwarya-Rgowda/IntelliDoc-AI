@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.config import APP_NAME, BASE_DIR, UPLOAD_DIR, CORS_ORIGINS
 from app.database import Base, engine
-from app.routers import auth, documents, questions, summaries, duplicates, anomalies, admin, converter
+from app.routers import auth, documents, questions, summaries, duplicates, anomalies, admin
 
 Base.metadata.create_all(bind=engine)
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -28,7 +28,6 @@ app.include_router(summaries.router)
 app.include_router(duplicates.router)
 app.include_router(anomalies.router)
 app.include_router(admin.router)
-app.include_router(converter.router)
 
 @app.get("/api/health", tags=["System"])
 def health():
