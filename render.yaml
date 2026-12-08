@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: intellidoc-ai-api
+    name: vakyora-ai-api
     runtime: docker
     plan: starter
     healthCheckPath: /api/health
@@ -15,11 +15,13 @@ services:
         value: /var/data/uploads
       - key: MAX_UPLOAD_MB
         value: "10"
-      - key: ADMIN_EMAILS\n        sync: false\n      - key: CORS_ORIGINS
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: CORS_ORIGINS
         value: https://aishwarya-rgowda.github.io
       - key: ENABLE_SEMANTIC_SEARCH
         value: "false"
     disk:
-      name: intellidoc-data
+      name: vakyora-data
       mountPath: /var/data
       sizeGB: 1
