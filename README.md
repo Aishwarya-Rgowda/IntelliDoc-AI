@@ -1,82 +1,54 @@
 # Vakyora AI
 
-**Vakyora AI — Multilingual Document Understanding Assistant**
+**Vakyora AI — Multilingual Document Understanding Workspace**
 
-A learning-friendly document intelligence application built with FastAPI, SQLite, SQLAlchemy and vanilla JavaScript. It helps users upload documents, retrieve relevant passages, ask questions about their content and create summaries.
+A free, browser-based document intelligence workspace created by **Aishwariya**. Upload PDF, DOCX and TXT files, explore their contents, ask questions and create summaries — without creating an account.
 
-Created by **Aishwariya**.
+## What it does
+- No login, registration, passwords or admin dashboard.
+- Upload PDF, DOCX and TXT files (up to 10 MB per file).
+- Extract readable text in the browser.
+- Ask questions about uploaded documents and inspect relevant source passages.
+- Ask questions in English or Kannada; browser AI availability depends on device support.
+- Generate concise extractive summaries.
+- Find documents with similar text.
+- Review basic document text-quality signals.
+- Search, manage and delete files in your workspace.
 
-## Core capabilities
-- Register and sign in with password hashing and signed access tokens.
-- Upload PDF, DOCX and TXT documents.
-- Extract document text, with optional OCR for scanned PDFs.
-- Ask questions and retrieve relevant passages with source references.
-- Optional local semantic passage retrieval.
-- Optional source-grounded answer generation when an API key is configured.
-- Create extractive document summaries.
-- Find exact and near-duplicate documents.
-- Review basic document text-quality warnings.
-- Keep each user's documents scoped to their account.
+## Free public demo
 
-> This project focuses on understanding and exploring documents. It does not include PDF or file conversion tools. Some advanced AI features are optional and require additional configuration; see the sections below.
+Open the GitHub Pages website:
+
+https://aishwarya-rgowda.github.io/IntelliDoc-AI/
+
+The public demo runs in the browser. No account or paid API key is required. Uploaded documents and workspace data stay in the current browser session and are not synced between devices. Clearing browser data or closing the session may remove the workspace.
 
 ## Run locally
+
 Python 3.10+ recommended.
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
-Copy-Item .env.example .env
-```
-
-Set a strong random `SECRET_KEY` in `.env`, then run:
-
-```powershell
 uvicorn app.main:app --reload
 ```
 
-Open http://127.0.0.1:8000. API documentation: http://127.0.0.1:8000/docs.
+Open http://127.0.0.1:8000. The FastAPI wrapper serves the static workspace and a health check; document processing in the public demo happens in the browser.
 
-## Document understanding modes
-The default question flow retrieves relevant passages using lightweight keyword matching. Optional local semantic retrieval can be enabled by installing `requirements-ai.txt` and setting `ENABLE_SEMANTIC_SEARCH=true`.
-
-Generated source-grounded answers can be enabled with the optional AI dependencies and a server-side `OPENAI_API_KEY`. API usage may incur charges. Without that configuration, the application falls back to extractive passage results. Never put API keys in frontend JavaScript or commit them to Git.
-
-## Optional OCR
-Scanned PDF OCR requires the Tesseract application and the Python packages in `requirements-ocr.txt`. OCR is not included in the default installation.
+## Important limitations
+- This project intentionally has no user accounts, login, registration, admin panel or cloud document storage.
+- Document understanding uses browser-side extraction and lightweight retrieval. It is not a hosted large-language-model service and does not guarantee generated answers.
+- Browser-based local AI requires a compatible browser/device and may take time to download its model. If unavailable, the app should use its built-in text-matching fallback.
+- Scanned PDFs may not contain extractable text. OCR is not guaranteed in the public demo.
+- Files are not uploaded to a server. Do not expect documents to appear on another device.
 
 ## Tests
+
 ```powershell
 pytest -q
 ```
 
-## Main API
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | /api/auth/register | Create an account |
-| POST | /api/auth/login | Sign in |
-| GET | /api/auth/me | Current user |
-| POST | /api/documents/upload | Upload and extract a document |
-| GET | /api/documents | List your documents |
-| DELETE | /api/documents/{id} | Delete a document |
-| POST | /api/questions/ask | Ask questions and retrieve relevant passages |
-| POST | /api/documents/{id}/summarize | Create an extractive summary |
-| GET | /api/documents/duplicates | Find duplicate documents |
-| GET | /api/documents/anomalies | Review extraction-quality warnings |
-| GET | /api/admin/dashboard | Admin-only usage overview |
-| GET | /api/admin/users | Admin-only registered-user list (never includes passwords) |
-| GET | /api/admin/feedback | Admin-only feedback and ratings |
-| POST | /api/feedback | Submit feedback for the signed-in user |
-| GET | /api/health | Health check |
+## Privacy
 
-## Developer dashboard
-
-The developer dashboard is protected by the `ADMIN_EMAILS` environment variable. Set it on the backend host to a comma-separated allowlist of the exact email address(es) that should have administrator access. Do not hardcode administrator emails in frontend code. The dashboard lists registration details and feedback only; it never returns password hashes or passwords. User feedback requires an authenticated session.
-
-## Deployment notes
-The `docs/` folder is a static GitHub Pages demo. It runs in the browser and stores demo data temporarily in that browser session. It does not run the FastAPI backend.
-
-The full authenticated application requires a separately deployed FastAPI service and configured persistent storage. A Render Blueprint and Dockerfile are included as deployment examples. The included Render plan uses paid hosting; do not deploy it unless you have reviewed the current charges.
-
-Never commit your real `.env`, uploaded documents, database, API keys or production secrets.
+No account credentials are collected. Do not upload sensitive or confidential documents to a shared/public device.
